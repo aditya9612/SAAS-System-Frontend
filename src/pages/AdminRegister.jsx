@@ -1,9 +1,79 @@
+import { useState } from "react";
 import "../styles/register.css";
 
 function AdminRegister() {
+  const [formData, setFormData] = useState({
+    adminName: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const [errors, setErrors] = useState({});
+  const [success, setSuccess] = useState("");
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = () => {
+    let newErrors = {};
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9]{10}$/;
+    const passwordRegex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+    if (!formData.adminName.trim()) {
+      newErrors.adminName = "Admin name is required";
+    }
+
+    if (!emailRegex.test(formData.email)) {
+      newErrors.email = "Enter a valid email address";
+    }
+
+    if (!phoneRegex.test(formData.phone)) {
+      newErrors.phone =
+        "Phone number must be exactly 10 digits";
+    }
+
+    if (!passwordRegex.test(formData.password)) {
+      newErrors.password =
+        "Password must contain uppercase, lowercase, number and be at least 8 characters";
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword =
+        "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      setSuccess(
+        "✅ Admin Registered Successfully!"
+      );
+
+      setFormData({
+        adminName: "",
+        email: "",
+        phone: "",
+        password: "",
+        confirmPassword: "",
+      });
+
+      setTimeout(() => {
+        setSuccess("");
+      }, 3000);
+    }
+  };
+
   return (
     <div className="page-container">
-
       <div className="left-panel">
         <div>
           <h2>🛍 Smart Retail POS</h2>
@@ -28,7 +98,6 @@ function AdminRegister() {
       </div>
 
       <div className="right-panel">
-
         <div className="form-card">
 
           <h2 className="form-title">
@@ -42,7 +111,15 @@ function AdminRegister() {
               <input
                 className="form-control"
                 type="text"
+                name="adminName"
+                value={formData.adminName}
+                onChange={handleChange}
               />
+              {errors.adminName && (
+                <p className="error">
+                  {errors.adminName}
+                </p>
+              )}
             </div>
 
             <div>
@@ -50,7 +127,15 @@ function AdminRegister() {
               <input
                 className="form-control"
                 type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
               />
+              {errors.email && (
+                <p className="error">
+                  {errors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -58,7 +143,15 @@ function AdminRegister() {
               <input
                 className="form-control"
                 type="text"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
               />
+              {errors.phone && (
+                <p className="error">
+                  {errors.phone}
+                </p>
+              )}
             </div>
 
             <div>
@@ -66,7 +159,15 @@ function AdminRegister() {
               <input
                 className="form-control"
                 type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
               />
+              {errors.password && (
+                <p className="error">
+                  {errors.password}
+                </p>
+              )}
             </div>
 
             <div>
@@ -74,19 +175,34 @@ function AdminRegister() {
               <input
                 className="form-control"
                 type="password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
               />
+              {errors.confirmPassword && (
+                <p className="error">
+                  {errors.confirmPassword}
+                </p>
+              )}
             </div>
 
           </div>
 
-          <button className="btn">
+          {success && (
+            <p className="success">
+              {success}
+            </p>
+          )}
+
+          <button
+            className="btn"
+            onClick={handleSubmit}
+          >
             Register Admin
           </button>
 
         </div>
-
       </div>
-
     </div>
   );
 }
